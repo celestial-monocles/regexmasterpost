@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Regex Masterpost · Cross-Device Regex Library</title>
+    <title>Regex Masterpost · Inline Edit · Double-Click to Edit</title>
     <style>
         * {
             margin: 0;
@@ -55,25 +55,21 @@
             margin-top: 0.4rem;
         }
 
-        .sync-status {
+        .edit-hint {
             background: white;
-            padding: 0.5rem 1rem;
+            padding: 0.5rem 1.2rem;
             border-radius: 60px;
-            font-size: 0.75rem;
+            font-size: 0.7rem;
             font-weight: 500;
             display: flex;
             align-items: center;
             gap: 8px;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            box-shadow: 0 1px 4px rgba(0,0,0,0.05);
             border: 1px solid #e2d8cd;
         }
 
-        .sync-dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            background: #2c9e6e;
-            box-shadow: 0 0 0 2px #d0f0e0;
+        .edit-hint-icon {
+            font-size: 1rem;
         }
 
         /* layout */
@@ -97,6 +93,18 @@
             transition: all 0.2s;
             border: 1px solid #e8dfd3;
             overflow: hidden;
+            animation: fadeInUp 0.3s ease;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
         .card-header {
@@ -110,17 +118,45 @@
             gap: 1rem;
         }
 
-        .series-title {
-            font-size: 1.45rem;
-            font-weight: 700;
-            color: #2b4a44;
+        .series-title-wrapper {
             display: flex;
             align-items: center;
             gap: 0.7rem;
+            flex: 1;
+            min-width: 200px;
         }
 
         .series-icon {
             font-size: 1.5rem;
+            cursor: default;
+        }
+
+        .series-title-display {
+            font-size: 1.45rem;
+            font-weight: 700;
+            color: #2b4a44;
+            cursor: pointer;
+            padding: 0.2rem 0.4rem;
+            border-radius: 12px;
+            transition: background 0.1s;
+            display: inline-block;
+        }
+
+        .series-title-display:hover {
+            background: #e8dfd3;
+        }
+
+        .series-title-input {
+            font-size: 1.45rem;
+            font-weight: 700;
+            font-family: inherit;
+            border: 2px solid #3a635c;
+            background: white;
+            padding: 0.2rem 0.6rem;
+            border-radius: 16px;
+            width: auto;
+            min-width: 200px;
+            outline: none;
         }
 
         .series-meta {
@@ -177,6 +213,16 @@
             vertical-align: middle;
         }
 
+        .editable-cell {
+            cursor: pointer;
+            transition: background 0.1s;
+            border-radius: 8px;
+        }
+
+        .editable-cell:hover {
+            background: #f5efe8;
+        }
+
         .regex-pattern {
             background: #f5efe8;
             border-radius: 16px;
@@ -187,6 +233,36 @@
             word-break: break-all;
             display: inline-block;
             max-width: 100%;
+            cursor: pointer;
+        }
+
+        .regex-pattern:hover {
+            background: #e8dfd3;
+        }
+
+        .inline-input {
+            font-family: 'SF Mono', 'Fira Code', monospace;
+            font-size: 0.8rem;
+            padding: 0.3rem 0.8rem;
+            border: 2px solid #3a635c;
+            border-radius: 16px;
+            background: white;
+            width: 100%;
+            min-width: 200px;
+            outline: none;
+        }
+
+        .description-text {
+            color: #6b5a48;
+            font-size: 0.8rem;
+            cursor: pointer;
+            padding: 0.2rem 0.4rem;
+            border-radius: 8px;
+            display: inline-block;
+        }
+
+        .description-text:hover {
+            background: #f0e8df;
         }
 
         .copy-btn {
@@ -248,7 +324,7 @@
             margin-bottom: 0.4rem;
         }
 
-        input, select, textarea {
+        input, select {
             width: 100%;
             padding: 0.75rem 1rem;
             border-radius: 24px;
@@ -292,6 +368,11 @@
             font-weight: 600;
             font-size: 0.8rem;
             cursor: pointer;
+            transition: 0.15s;
+        }
+
+        .secondary-btn:hover {
+            background: #e4d9cd;
         }
 
         hr {
@@ -301,14 +382,6 @@
             background: #ede3d7;
         }
 
-        .action-bar {
-            display: flex;
-            justify-content: flex-end;
-            gap: 1rem;
-            margin-top: 1rem;
-            flex-wrap: wrap;
-        }
-
         .import-export {
             display: flex;
             gap: 0.8rem;
@@ -316,6 +389,7 @@
             padding: 0.5rem 1rem;
             border-radius: 60px;
             align-items: center;
+            flex-wrap: wrap;
         }
 
         .toast-msg {
@@ -336,10 +410,8 @@
             backdrop-filter: blur(10px);
             background: #1e2e2ae6;
             font-family: monospace;
-            white-space: nowrap;
-            max-width: 90vw;
-            white-space: normal;
             text-align: center;
+            max-width: 90vw;
         }
 
         @media (max-width: 700px) {
@@ -361,10 +433,6 @@
             }
         }
 
-        button {
-            cursor: pointer;
-        }
-
         .file-input-label {
             background: #eae1d4;
             padding: 0.45rem 1.2rem;
@@ -375,10 +443,22 @@
             align-items: center;
             gap: 6px;
             cursor: pointer;
+            transition: 0.15s;
+        }
+
+        .file-input-label:hover {
+            background: #dfd3c4;
         }
 
         #fileImport {
             display: none;
+        }
+
+        .edit-instruction {
+            font-size: 0.65rem;
+            color: #8f7e68;
+            margin-left: 0.8rem;
+            font-weight: normal;
         }
     </style>
 </head>
@@ -387,11 +467,14 @@
     <div class="hero">
         <div class="title-section">
             <h1>📚 Regex Masterpost</h1>
-            <div class="badge">⚡ cross-device · export/import · sync ready</div>
+            <div class="badge">
+                ✏️ double-click to edit · persistent · auto-sorted
+                <span class="edit-instruction">(double-click any text to edit)</span>
+            </div>
         </div>
-        <div class="sync-status">
-            <span class="sync-dot"></span>
-            <span id="syncMessage">Local storage • persists on this device</span>
+        <div class="edit-hint">
+            <span class="edit-hint-icon">✏️</span>
+            <span>Double-click series title · regex pattern · description → edit inline</span>
         </div>
     </div>
 
@@ -418,21 +501,21 @@
             <hr>
             <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem;">
                 <div style="display: flex; gap: 0.8rem; flex-wrap: wrap; align-items: flex-end;">
-                    <div class="form-group" style="min-width: 200px;">
+                    <div class="form-group" style="min-width: 220px;">
                         <label>✨ New series name</label>
-                        <input type="text" id="newSeriesName" placeholder="e.g., Assistant Managed Kim">
+                        <input type="text" id="newSeriesName" placeholder="e.g., Assistant Manager Kim" autocomplete="off">
                     </div>
-                    <button class="primary-btn" id="createSeriesBtn" style="background:#4f6b5e;">➕ Create series</button>
+                    <button class="primary-btn" id="createSeriesBtn" style="background:#4f6b5e;">✨ Create series</button>
                 </div>
                 <div class="import-export">
-                    <button id="exportDataBtn" class="secondary-btn" style="background:#e8dfd3;">📤 Export all</button>
+                    <button id="exportDataBtn" class="secondary-btn">📤 Export all</button>
                     <label for="fileImport" class="file-input-label">📥 Import backup</label>
                     <input type="file" id="fileImport" accept=".json">
-                    <button id="resetDemoBtn" class="secondary-btn" style="background:#f3e9df;">⟳ Reset demo</button>
+                    <button id="resetDemoBtn" class="secondary-btn">⟳ Reset demo</button>
                 </div>
             </div>
-            <div style="font-size: 0.7rem; margin-top: 1rem; color: #9b8a73; text-align: center;">
-                💡 Your data is stored locally on this browser. Use <strong>Export / Import</strong> to transfer between devices manually, or cloud-sync via iCloud Drive / Google Drive.
+            <div style="font-size: 0.7rem; margin-top: 1rem; color: #9b8a73; text-align: center; background: #fef9f2; padding: 0.6rem; border-radius: 60px;">
+                💾 <strong>Auto-saves every change</strong> — Double-click series name, regex pattern, or description to edit instantly.
             </div>
         </div>
     </div>
@@ -441,22 +524,28 @@
 
 <script>
     // ======================== DATA MODEL ========================
-    let seriesList = [];  // each: { id, name, regexItems: [{ id, pattern, description }] }
+    let seriesList = [];
 
     function genId() {
-        return 'id_' + Date.now() + '_' + Math.random().toString(36).substring(2, 10);
+        return 'id_' + Date.now() + '_' + Math.random().toString(36).substring(2, 12);
     }
 
-    // Default demo data (includes Assistant Managed Kim + 외전 example)
     function getDefaultData() {
         return [
             {
                 id: genId(),
-                name: "Assistant Managed Kim",
+                name: "Assistant Manager Kim",
                 regexItems: [
                     { id: genId(), pattern: "\\| 외전 \\d+화\\. .*", description: "외전 16화. 성장 서사 (1) style" },
                     { id: genId(), pattern: "\\| (\\d+)\\. .*", description: "Main chapter: | 1. Title" },
                     { id: genId(), pattern: "외전 \\d+화", description: "Simple 외전 capture" }
+                ]
+            },
+            {
+                id: genId(),
+                name: "Omniscient Reader",
+                regexItems: [
+                    { id: genId(), pattern: "Episode \\d+", description: "Web novel episode" }
                 ]
             },
             {
@@ -466,21 +555,18 @@
                     { id: genId(), pattern: "Chapter \\d+", description: "EN chapter format" },
                     { id: genId(), pattern: "\\d+화", description: "Korean counter" }
                 ]
-            },
-            {
-                id: genId(),
-                name: "Omniscient Reader",
-                regexItems: [
-                    { id: genId(), pattern: "Episode \\d+", description: "Web novel episode" }
-                ]
             }
         ];
     }
 
-    // Storage keys
-    const STORAGE_KEY = "RegexMasterpostData_v2";
+    function sortSeriesAlphabetically() {
+        seriesList.sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
+    }
+
+    const STORAGE_KEY = "RegexMasterpost_InlineEdit_v5";
 
     function saveToLocal() {
+        sortSeriesAlphabetically();
         localStorage.setItem(STORAGE_KEY, JSON.stringify(seriesList));
         updateSyncMessage();
     }
@@ -492,34 +578,37 @@
                 const parsed = JSON.parse(stored);
                 if (Array.isArray(parsed)) {
                     seriesList = parsed;
-                    // ensure all items have valid ids
                     let modified = false;
                     for (let s of seriesList) {
                         if (!s.id) { s.id = genId(); modified = true; }
                         if (!s.regexItems) s.regexItems = [];
                         for (let item of s.regexItems) {
                             if (!item.id) { item.id = genId(); modified = true; }
+                            if (item.description === undefined) item.description = "";
                         }
                     }
+                    sortSeriesAlphabetically();
                     if (modified) saveToLocal();
-                    return;
+                    return true;
                 }
             } catch(e) { console.warn(e); }
         }
-        // fallback to default
         seriesList = getDefaultData();
+        sortSeriesAlphabetically();
         saveToLocal();
+        return false;
     }
 
     function updateSyncMessage() {
         const msgSpan = document.getElementById("syncMessage");
         if (msgSpan) {
             const itemCount = seriesList.reduce((acc, s) => acc + (s.regexItems?.length || 0), 0);
-            msgSpan.innerHTML = `💾 local • ${seriesList.length} series, ${itemCount} patterns`;
+            if (msgSpan.parentElement) {
+                msgSpan.parentElement.querySelector('span:last-child').innerHTML = `💾 auto-save • ${seriesList.length} series, ${itemCount} patterns`;
+            }
         }
     }
 
-    // UI Helpers
     function updateSeriesSelect() {
         const select = document.getElementById("seriesSelect");
         if (!select) return;
@@ -555,11 +644,6 @@
         });
     }
 
-    function escapeAttr(str) {
-        if (!str) return "";
-        return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-    }
-
     function showToast(msg, duration = 2000) {
         const toast = document.getElementById("toastMsg");
         if (!toast) return;
@@ -571,10 +655,140 @@
         }, duration);
     }
 
-    // Render all series cards
+    // ========== INLINE EDITING HANDLERS ==========
+    function makeEditableSeriesTitle(seriesId, currentName, element) {
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.value = currentName;
+        input.className = 'series-title-input';
+        input.style.fontSize = '1.45rem';
+        input.style.fontWeight = '700';
+        
+        const saveEdit = () => {
+            const newName = input.value.trim();
+            if (newName && newName !== currentName) {
+                const series = seriesList.find(s => s.id === seriesId);
+                if (series) {
+                    series.name = newName;
+                    sortSeriesAlphabetically();
+                    saveToLocal();
+                    renderAllSeries();
+                    updateSeriesSelect();
+                    showToast(`✏️ Series renamed to "${newName}"`);
+                } else {
+                    renderAllSeries();
+                }
+            } else if (!newName) {
+                showToast("Name cannot be empty");
+                renderAllSeries();
+            } else {
+                renderAllSeries();
+            }
+        };
+        
+        input.addEventListener('blur', saveEdit);
+        input.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                saveEdit();
+            }
+        });
+        
+        element.parentNode.replaceChild(input, element);
+        input.focus();
+        input.select();
+    }
+
+    function makeEditableRegex(seriesId, regexId, currentPattern, element) {
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.value = currentPattern;
+        input.className = 'inline-input';
+        
+        const saveEdit = () => {
+            const newPattern = input.value.trim();
+            if (newPattern && newPattern !== currentPattern) {
+                const series = seriesList.find(s => s.id === seriesId);
+                if (series) {
+                    const regexItem = series.regexItems.find(r => r.id === regexId);
+                    if (regexItem) {
+                        regexItem.pattern = newPattern;
+                        saveToLocal();
+                        renderAllSeries();
+                        showToast(`✏️ Regex pattern updated`);
+                    } else {
+                        renderAllSeries();
+                    }
+                } else {
+                    renderAllSeries();
+                }
+            } else if (!newPattern) {
+                showToast("Pattern cannot be empty");
+                renderAllSeries();
+            } else {
+                renderAllSeries();
+            }
+        };
+        
+        input.addEventListener('blur', saveEdit);
+        input.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                saveEdit();
+            }
+        });
+        
+        element.parentNode.replaceChild(input, element);
+        input.focus();
+        input.select();
+    }
+
+    function makeEditableDescription(seriesId, regexId, currentDesc, element) {
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.value = currentDesc || '';
+        input.placeholder = 'Description (optional)';
+        input.className = 'inline-input';
+        input.style.fontFamily = 'inherit';
+        
+        const saveEdit = () => {
+            const newDesc = input.value.trim();
+            const series = seriesList.find(s => s.id === seriesId);
+            if (series) {
+                const regexItem = series.regexItems.find(r => r.id === regexId);
+                if (regexItem) {
+                    regexItem.description = newDesc;
+                    saveToLocal();
+                    renderAllSeries();
+                    showToast(`✏️ Description updated`);
+                } else {
+                    renderAllSeries();
+                }
+            } else {
+                renderAllSeries();
+            }
+        };
+        
+        input.addEventListener('blur', saveEdit);
+        input.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                saveEdit();
+            }
+        });
+        
+        element.parentNode.replaceChild(input, element);
+        input.focus();
+        input.select();
+    }
+
+    // Render with inline edit triggers
     function renderAllSeries() {
         const container = document.getElementById("seriesContainer");
         if (!container) return;
+        
+        sortSeriesAlphabetically();
+        
         if (seriesList.length === 0) {
             container.innerHTML = `<div class="add-panel" style="text-align:center; padding: 3rem;">✨ No series yet. Create your first series above.</div>`;
             return;
@@ -584,15 +798,15 @@
         for (let series of seriesList) {
             const items = series.regexItems || [];
             html += `
-                <div class="series-card" data-series-parent="${series.id}">
+                <div class="series-card" data-series-id="${series.id}">
                     <div class="card-header">
-                        <div class="series-title">
+                        <div class="series-title-wrapper">
                             <span class="series-icon">📘</span>
-                            ${escapeHtml(series.name)}
+                            <span class="series-title-display" data-series-id="${series.id}" data-series-name="${escapeHtml(series.name)}">${escapeHtml(series.name)}</span>
                         </div>
                         <div class="series-meta">
                             <span class="regex-count">${items.length} pattern${items.length !== 1 ? 's' : ''}</span>
-                            <button class="btn-icon delete-series-btn" data-series-id="${series.id}" title="Delete series & all patterns">🗑️ Delete</button>
+                            <button class="btn-icon delete-series-btn" data-series-id="${series.id}" title="Delete series">🗑️ Delete</button>
                         </div>
                     </div>
                     <div style="overflow-x: auto;">
@@ -601,15 +815,19 @@
                             <tbody>
             `;
             if (items.length === 0) {
-                html += `<tr><td colspan="3" class="empty-regex">✨ No regex patterns added. Add one using the form above.</td></tr>`;
+                html += `<tr><td colspan="3" class="empty-regex">✨ No regex patterns. Double-click any field to edit.</td></tr>`;
             } else {
                 items.forEach(item => {
                     html += `
-                        <tr data-regex-row="${item.id}">
-                            <td><code class="regex-pattern">${escapeHtml(item.pattern)}</code></td>
-                            <td>${escapeHtml(item.description || '—')}</td>
+                        <tr data-regex-id="${item.id}" data-series-id="${series.id}">
+                            <td class="editable-cell">
+                                <span class="regex-pattern" data-series-id="${series.id}" data-regex-id="${item.id}" data-pattern="${escapeHtml(item.pattern)}">${escapeHtml(item.pattern)}</span>
+                            </td>
+                            <td class="editable-cell">
+                                <span class="description-text" data-series-id="${series.id}" data-regex-id="${item.id}" data-desc="${escapeHtml(item.description || '')}">${escapeHtml(item.description || '—')}</span>
+                            </td>
                             <td>
-                                <button class="copy-btn copy-regex-btn" data-pattern="${escapeAttr(item.pattern)}">📋 Copy</button>
+                                <button class="copy-btn copy-regex-btn" data-pattern="${escapeHtml(item.pattern).replace(/"/g, '&quot;')}">📋 Copy</button>
                                 <button class="btn-icon delete-regex-btn" data-series-id="${series.id}" data-regex-id="${item.id}" style="margin-left: 0.5rem;">✖️</button>
                             </td>
                         </tr>
@@ -620,7 +838,25 @@
         }
         container.innerHTML = html;
 
-        // attach dynamic events
+        // Attach double-click events for series titles
+        document.querySelectorAll('.series-title-display').forEach(el => {
+            el.removeEventListener('dblclick', seriesDblClickHandler);
+            el.addEventListener('dblclick', seriesDblClickHandler);
+        });
+        
+        // Attach double-click events for regex patterns
+        document.querySelectorAll('.regex-pattern').forEach(el => {
+            el.removeEventListener('dblclick', patternDblClickHandler);
+            el.addEventListener('dblclick', patternDblClickHandler);
+        });
+        
+        // Attach double-click events for descriptions
+        document.querySelectorAll('.description-text').forEach(el => {
+            el.removeEventListener('dblclick', descDblClickHandler);
+            el.addEventListener('dblclick', descDblClickHandler);
+        });
+        
+        // Copy and delete handlers
         document.querySelectorAll('.copy-regex-btn').forEach(btn => {
             btn.removeEventListener('click', copyHandler);
             btn.addEventListener('click', copyHandler);
@@ -635,6 +871,32 @@
         });
     }
 
+    function seriesDblClickHandler(e) {
+        e.stopPropagation();
+        const el = e.currentTarget;
+        const seriesId = el.getAttribute('data-series-id');
+        const currentName = el.getAttribute('data-series-name') || el.textContent;
+        makeEditableSeriesTitle(seriesId, currentName, el);
+    }
+
+    function patternDblClickHandler(e) {
+        e.stopPropagation();
+        const el = e.currentTarget;
+        const seriesId = el.getAttribute('data-series-id');
+        const regexId = el.getAttribute('data-regex-id');
+        const currentPattern = el.getAttribute('data-pattern') || el.textContent;
+        makeEditableRegex(seriesId, regexId, currentPattern, el);
+    }
+
+    function descDblClickHandler(e) {
+        e.stopPropagation();
+        const el = e.currentTarget;
+        const seriesId = el.getAttribute('data-series-id');
+        const regexId = el.getAttribute('data-regex-id');
+        const currentDesc = el.getAttribute('data-desc') || '';
+        makeEditableDescription(seriesId, regexId, currentDesc === '—' ? '' : currentDesc, el);
+    }
+
     function copyHandler(e) {
         e.stopPropagation();
         const pattern = e.currentTarget.getAttribute('data-pattern');
@@ -642,8 +904,6 @@
             navigator.clipboard.writeText(pattern).then(() => {
                 showToast(`📋 Copied: ${pattern.length > 45 ? pattern.slice(0, 42) + '…' : pattern}`);
             }).catch(() => showToast("⚠️ Copy failed"));
-        } else {
-            showToast("❌ No pattern");
         }
     }
 
@@ -652,18 +912,15 @@
         const btn = e.currentTarget;
         const seriesId = btn.getAttribute('data-series-id');
         const regexId = btn.getAttribute('data-regex-id');
-        if (!seriesId || !regexId) return;
         const seriesIdx = seriesList.findIndex(s => s.id === seriesId);
         if (seriesIdx === -1) return;
-        const series = seriesList[seriesIdx];
-        const itemIdx = series.regexItems.findIndex(i => i.id === regexId);
+        const itemIdx = seriesList[seriesIdx].regexItems.findIndex(i => i.id === regexId);
         if (itemIdx !== -1) {
-            const removed = series.regexItems[itemIdx];
-            series.regexItems.splice(itemIdx, 1);
+            seriesList[seriesIdx].regexItems.splice(itemIdx, 1);
             saveToLocal();
             renderAllSeries();
             updateSeriesSelect();
-            showToast(`🗑️ Removed "${removed.pattern.substring(0, 40)}" from ${series.name}`);
+            showToast(`🗑️ Regex removed`);
         }
     }
 
@@ -671,13 +928,12 @@
         e.stopPropagation();
         const seriesId = e.currentTarget.getAttribute('data-series-id');
         const series = seriesList.find(s => s.id === seriesId);
-        if (!series) return;
-        if (confirm(`Permanently delete series "${series.name}" and all its ${series.regexItems.length} regex patterns?`)) {
+        if (series && confirm(`Delete "${series.name}" and all its patterns?`)) {
             seriesList = seriesList.filter(s => s.id !== seriesId);
             saveToLocal();
             renderAllSeries();
             updateSeriesSelect();
-            showToast(`🗑️ "${series.name}" removed`);
+            showToast(`🗑️ "${series.name}" deleted`);
         }
     }
 
@@ -696,11 +952,7 @@
             return;
         }
         const descVal = document.getElementById("descInput").value.trim();
-        const newItem = {
-            id: genId(),
-            pattern: patternVal,
-            description: descVal || ""
-        };
+        const newItem = { id: genId(), pattern: patternVal, description: descVal || "" };
         series.regexItems.push(newItem);
         saveToLocal();
         document.getElementById("regexInput").value = "";
@@ -714,25 +966,18 @@
     function createNewSeries() {
         const nameInput = document.getElementById("newSeriesName");
         let newName = nameInput.value.trim();
-        if (!newName) {
-            showToast("Enter a series name");
-            return;
-        }
+        if (!newName) { showToast("Enter a series name"); return; }
         if (seriesList.some(s => s.name.toLowerCase() === newName.toLowerCase())) {
             showToast("⚠️ Series already exists");
             return;
         }
-        const newSeries = {
-            id: genId(),
-            name: newName,
-            regexItems: []
-        };
+        const newSeries = { id: genId(), name: newName, regexItems: [] };
         seriesList.push(newSeries);
+        sortSeriesAlphabetically();
         saveToLocal();
         nameInput.value = "";
         renderAllSeries();
         updateSeriesSelect();
-        document.getElementById("seriesSelect").value = newSeries.id;
         showToast(`✨ Series "${newName}" created`);
     }
 
@@ -742,12 +987,12 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = `regex_masterpost_backup_${new Date().toISOString().slice(0,19)}.json`;
+        a.download = `regex_masterpost_${new Date().toISOString().slice(0,19)}.json`;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
-        showToast("📦 Export complete! Save this file to transfer to another device.");
+        showToast("📦 Export complete!");
     }
 
     function importData(file) {
@@ -756,62 +1001,53 @@
         reader.onload = (e) => {
             try {
                 const imported = JSON.parse(e.target.result);
-                if (!Array.isArray(imported)) throw new Error("Invalid format");
-                // validate basic structure
-                for (let item of imported) {
-                    if (!item.name || !item.regexItems || !Array.isArray(item.regexItems)) {
-                        throw new Error("Corrupted data");
-                    }
-                }
+                if (!Array.isArray(imported)) throw new Error();
                 seriesList = imported;
-                // ensure IDs
                 for (let s of seriesList) {
                     if (!s.id) s.id = genId();
                     if (!s.regexItems) s.regexItems = [];
                     for (let r of s.regexItems) {
                         if (!r.id) r.id = genId();
+                        if (r.description === undefined) r.description = "";
                     }
                 }
+                sortSeriesAlphabetically();
                 saveToLocal();
                 renderAllSeries();
                 updateSeriesSelect();
-                showToast("📥 Import successful! Data restored.");
+                showToast("📥 Import successful!");
             } catch(err) {
-                showToast("❌ Import failed: invalid JSON file");
-                console.error(err);
+                showToast("❌ Import failed");
             }
         };
         reader.readAsText(file);
     }
 
     function resetToDemo() {
-        if (confirm("⚠️ Reset to default demo? All current regex data will be lost.")) {
+        if (confirm("Reset to default demo?")) {
             seriesList = getDefaultData();
+            sortSeriesAlphabetically();
             saveToLocal();
             renderAllSeries();
             updateSeriesSelect();
-            showToast("🔄 Reset to default demo (Assistant Managed Kim + examples)");
+            showToast("🔄 Reset to demo");
         }
     }
 
-    // auto-sync message & event binding
     document.addEventListener("DOMContentLoaded", () => {
         loadFromLocal();
         renderAllSeries();
         updateSeriesSelect();
         updateSyncMessage();
-
+        
         document.getElementById("addRegexBtn").addEventListener("click", addRegexToSeries);
         document.getElementById("createSeriesBtn").addEventListener("click", createNewSeries);
         document.getElementById("exportDataBtn").addEventListener("click", exportData);
         document.getElementById("resetDemoBtn").addEventListener("click", resetToDemo);
-        const fileInput = document.getElementById("fileImport");
-        fileInput.addEventListener("change", (e) => {
+        document.getElementById("fileImport").addEventListener("change", (e) => {
             if (e.target.files.length) importData(e.target.files[0]);
-            fileInput.value = "";
+            e.target.value = "";
         });
-
-        // Enter shortcuts
         document.getElementById("regexInput").addEventListener("keypress", (e) => { if(e.key === "Enter") addRegexToSeries(); });
         document.getElementById("newSeriesName").addEventListener("keypress", (e) => { if(e.key === "Enter") createNewSeries(); });
     });
