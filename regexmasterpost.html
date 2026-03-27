@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Regex Masterpost · Cross-Device Regex Library</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #f8f6f2 0%, #efebe5 100%);
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            padding: 1.5rem;
+            min-height: 100vh;
+            color: #1e2a28;
+        }
+
+        .container {
+            max-width: 1440px;
+            margin: 0 auto;
+        }
+
+        /* header */
+        .hero {
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .title-section h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #1e3a3a, #2d5a5a);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.3px;
+        }
+
+        .badge {
+            background: #e2d9cf;
+            padding: 0.25rem 0.9rem;
+            border-radius: 40px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: #4a5b4e;
+            display: inline-block;
+            margin-top: 0.4rem;
+        }
+
+        .sync-status {
+            background: white;
+            padding: 0.5rem 1rem;
+            border-radius: 60px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            border: 1px solid #e2d8cd;
+        }
+
+        .sync-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #2c9e6e;
+            box-shadow: 0 0 0 2px #d0f0e0;
+        }
+
+        /* layout */
+        .master-layout {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        /* series grid */
+        .series-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .series-card {
+            background: white;
+            border-radius: 32px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.04), 0 2px 4px rgba(0, 0, 0, 0.02);
+            transition: all 0.2s;
+            border: 1px solid #e8dfd3;
+            overflow: hidden;
+        }
+
+        .card-header {
+            background: #fefaf5;
+            padding: 1.2rem 1.8rem;
+            border-bottom: 1px solid #ede3d7;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .series-title {
+            font-size: 1.45rem;
+            font-weight: 700;
+            color: #2b4a44;
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+        }
+
+        .series-icon {
+            font-size: 1.5rem;
+        }
+
+        .series-meta {
+            display: flex;
+            gap: 0.8rem;
+            align-items: center;
+        }
+
+        .regex-count {
+            background: #e9e1d6;
+            padding: 0.3rem 1rem;
+            border-radius: 40px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: #5c4a36;
+        }
+
+        .btn-icon {
+            background: transparent;
+            border: none;
+            font-size: 1.1rem;
+            cursor: pointer;
+            padding: 0.4rem 0.7rem;
+            border-radius: 40px;
+            transition: all 0.15s;
+            color: #7f6b54;
+            font-weight: 500;
+        }
+
+        .btn-icon:hover {
+            background: #e8dfd3;
+            transform: scale(0.96);
+        }
+
+        .regex-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .regex-table th {
+            text-align: left;
+            padding: 0.9rem 1.8rem 0.6rem 1.8rem;
+            font-weight: 600;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: #9e8b74;
+            background: #fefaf5;
+        }
+
+        .regex-table td {
+            padding: 0.9rem 1.8rem;
+            border-top: 1px solid #f2eae0;
+            vertical-align: middle;
+        }
+
+        .regex-pattern {
+            background: #f5efe8;
+            border-radius: 16px;
+            padding: 0.4rem 1rem;
+            font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
+            font-size: 0.8rem;
+            color: #2b5e4f;
+            word-break: break-all;
+            display: inline-block;
+            max-width: 100%;
+        }
+
+        .copy-btn {
+            background: #e7dfd3;
+            border: none;
+            padding: 0.4rem 1.1rem;
+            border-radius: 32px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+            transition: 0.12s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: #2c423c;
+        }
+
+        .copy-btn:hover {
+            background: #d9cebe;
+            transform: translateY(-1px);
+        }
+
+        .empty-regex {
+            padding: 2rem;
+            text-align: center;
+            color: #bcab95;
+            font-style: italic;
+        }
+
+        /* add panel */
+        .add-panel {
+            background: white;
+            border-radius: 32px;
+            border: 1px solid #e8dfd3;
+            padding: 1.6rem 1.8rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
+        }
+
+        .form-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            align-items: flex-end;
+        }
+
+        .form-group {
+            flex: 1;
+            min-width: 180px;
+        }
+
+        label {
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #9a8872;
+            display: block;
+            margin-bottom: 0.4rem;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border-radius: 24px;
+            border: 1px solid #e0d5c8;
+            background: #fffdfa;
+            font-family: inherit;
+            font-size: 0.85rem;
+            transition: 0.15s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #b8a88e;
+            box-shadow: 0 0 0 3px rgba(100, 120, 100, 0.1);
+        }
+
+        .primary-btn {
+            background: #3a635c;
+            color: white;
+            border: none;
+            padding: 0.75rem 1.6rem;
+            border-radius: 40px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: 0.15s;
+            white-space: nowrap;
+        }
+
+        .primary-btn:hover {
+            background: #2a4e48;
+            transform: translateY(-1px);
+        }
+
+        .secondary-btn {
+            background: #f0e9e0;
+            color: #5c5346;
+            border: none;
+            padding: 0.75rem 1.4rem;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 0.8rem;
+            cursor: pointer;
+        }
+
+        hr {
+            margin: 1.2rem 0;
+            border: 0;
+            height: 1px;
+            background: #ede3d7;
+        }
+
+        .action-bar {
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .import-export {
+            display: flex;
+            gap: 0.8rem;
+            background: #fefcf9;
+            padding: 0.5rem 1rem;
+            border-radius: 60px;
+            align-items: center;
+        }
+
+        .toast-msg {
+            position: fixed;
+            bottom: 28px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1e2e2a;
+            color: #f5efe7;
+            padding: 0.7rem 1.6rem;
+            border-radius: 60px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            z-index: 1100;
+            opacity: 0;
+            transition: opacity 0.2s;
+            pointer-events: none;
+            backdrop-filter: blur(10px);
+            background: #1e2e2ae6;
+            font-family: monospace;
+            white-space: nowrap;
+            max-width: 90vw;
+            white-space: normal;
+            text-align: center;
+        }
+
+        @media (max-width: 700px) {
+            body {
+                padding: 1rem;
+            }
+            .regex-table th, .regex-table td {
+                padding: 0.8rem 1rem;
+            }
+            .form-row {
+                flex-direction: column;
+            }
+            .hero {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .import-export {
+                flex-wrap: wrap;
+            }
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        .file-input-label {
+            background: #eae1d4;
+            padding: 0.45rem 1.2rem;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+        }
+
+        #fileImport {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="hero">
+        <div class="title-section">
+            <h1>📚 Regex Masterpost</h1>
+            <div class="badge">⚡ cross-device · export/import · sync ready</div>
+        </div>
+        <div class="sync-status">
+            <span class="sync-dot"></span>
+            <span id="syncMessage">Local storage • persists on this device</span>
+        </div>
+    </div>
+
+    <div class="master-layout">
+        <div id="seriesContainer" class="series-grid"></div>
+
+        <div class="add-panel">
+            <div style="font-weight: 700; margin-bottom: 1rem; color: #2b4a44;">➕ Add regex entry</div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>📖 Series</label>
+                    <select id="seriesSelect"></select>
+                </div>
+                <div class="form-group">
+                    <label>🔍 Regex pattern</label>
+                    <input type="text" id="regexInput" placeholder="e.g., \| 외전 \d+화\. .*" autocomplete="off">
+                </div>
+                <div class="form-group">
+                    <label>📝 Description (optional)</label>
+                    <input type="text" id="descInput" placeholder="e.g., 외전 chapter heading">
+                </div>
+                <button class="primary-btn" id="addRegexBtn">➕ Add regex</button>
+            </div>
+            <hr>
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem;">
+                <div style="display: flex; gap: 0.8rem; flex-wrap: wrap; align-items: flex-end;">
+                    <div class="form-group" style="min-width: 200px;">
+                        <label>✨ New series name</label>
+                        <input type="text" id="newSeriesName" placeholder="e.g., Assistant Managed Kim">
+                    </div>
+                    <button class="primary-btn" id="createSeriesBtn" style="background:#4f6b5e;">➕ Create series</button>
+                </div>
+                <div class="import-export">
+                    <button id="exportDataBtn" class="secondary-btn" style="background:#e8dfd3;">📤 Export all</button>
+                    <label for="fileImport" class="file-input-label">📥 Import backup</label>
+                    <input type="file" id="fileImport" accept=".json">
+                    <button id="resetDemoBtn" class="secondary-btn" style="background:#f3e9df;">⟳ Reset demo</button>
+                </div>
+            </div>
+            <div style="font-size: 0.7rem; margin-top: 1rem; color: #9b8a73; text-align: center;">
+                💡 Your data is stored locally on this browser. Use <strong>Export / Import</strong> to transfer between devices manually, or cloud-sync via iCloud Drive / Google Drive.
+            </div>
+        </div>
+    </div>
+</div>
+<div id="toastMsg" class="toast-msg">✨ Ready</div>
+
+<script>
+    // ======================== DATA MODEL ========================
+    let seriesList = [];  // each: { id, name, regexItems: [{ id, pattern, description }] }
+
+    function genId() {
+        return 'id_' + Date.now() + '_' + Math.random().toString(36).substring(2, 10);
+    }
+
+    // Default demo data (includes Assistant Managed Kim + 외전 example)
+    function getDefaultData() {
+        return [
+            {
+                id: genId(),
+                name: "Assistant Managed Kim",
+                regexItems: [
+                    { id: genId(), pattern: "\\| 외전 \\d+화\\. .*", description: "외전 16화. 성장 서사 (1) style" },
+                    { id: genId(), pattern: "\\| (\\d+)\\. .*", description: "Main chapter: | 1. Title" },
+                    { id: genId(), pattern: "외전 \\d+화", description: "Simple 외전 capture" }
+                ]
+            },
+            {
+                id: genId(),
+                name: "Solo Leveling",
+                regexItems: [
+                    { id: genId(), pattern: "Chapter \\d+", description: "EN chapter format" },
+                    { id: genId(), pattern: "\\d+화", description: "Korean counter" }
+                ]
+            },
+            {
+                id: genId(),
+                name: "Omniscient Reader",
+                regexItems: [
+                    { id: genId(), pattern: "Episode \\d+", description: "Web novel episode" }
+                ]
+            }
+        ];
+    }
+
+    // Storage keys
+    const STORAGE_KEY = "RegexMasterpostData_v2";
+
+    function saveToLocal() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(seriesList));
+        updateSyncMessage();
+    }
+
+    function loadFromLocal() {
+        const stored = localStorage.getItem(STORAGE_KEY);
+        if (stored) {
+            try {
+                const parsed = JSON.parse(stored);
+                if (Array.isArray(parsed)) {
+                    seriesList = parsed;
+                    // ensure all items have valid ids
+                    let modified = false;
+                    for (let s of seriesList) {
+                        if (!s.id) { s.id = genId(); modified = true; }
+                        if (!s.regexItems) s.regexItems = [];
+                        for (let item of s.regexItems) {
+                            if (!item.id) { item.id = genId(); modified = true; }
+                        }
+                    }
+                    if (modified) saveToLocal();
+                    return;
+                }
+            } catch(e) { console.warn(e); }
+        }
+        // fallback to default
+        seriesList = getDefaultData();
+        saveToLocal();
+    }
+
+    function updateSyncMessage() {
+        const msgSpan = document.getElementById("syncMessage");
+        if (msgSpan) {
+            const itemCount = seriesList.reduce((acc, s) => acc + (s.regexItems?.length || 0), 0);
+            msgSpan.innerHTML = `💾 local • ${seriesList.length} series, ${itemCount} patterns`;
+        }
+    }
+
+    // UI Helpers
+    function updateSeriesSelect() {
+        const select = document.getElementById("seriesSelect");
+        if (!select) return;
+        const currentVal = select.value;
+        select.innerHTML = "";
+        if (seriesList.length === 0) {
+            const opt = document.createElement("option");
+            opt.textContent = "⚠️ No series — create one";
+            opt.disabled = true;
+            select.appendChild(opt);
+        } else {
+            seriesList.forEach(series => {
+                const opt = document.createElement("option");
+                opt.value = series.id;
+                opt.textContent = series.name + ` (${series.regexItems?.length || 0})`;
+                select.appendChild(opt);
+            });
+        }
+        if (seriesList.some(s => s.id === currentVal)) {
+            select.value = currentVal;
+        } else if (seriesList.length > 0) {
+            select.value = seriesList[0].id;
+        }
+    }
+
+    function escapeHtml(str) {
+        if (!str) return "";
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    function escapeAttr(str) {
+        if (!str) return "";
+        return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function showToast(msg, duration = 2000) {
+        const toast = document.getElementById("toastMsg");
+        if (!toast) return;
+        toast.textContent = msg;
+        toast.style.opacity = "1";
+        if (window.toastTimeout) clearTimeout(window.toastTimeout);
+        window.toastTimeout = setTimeout(() => {
+            toast.style.opacity = "0";
+        }, duration);
+    }
+
+    // Render all series cards
+    function renderAllSeries() {
+        const container = document.getElementById("seriesContainer");
+        if (!container) return;
+        if (seriesList.length === 0) {
+            container.innerHTML = `<div class="add-panel" style="text-align:center; padding: 3rem;">✨ No series yet. Create your first series above.</div>`;
+            return;
+        }
+
+        let html = '';
+        for (let series of seriesList) {
+            const items = series.regexItems || [];
+            html += `
+                <div class="series-card" data-series-parent="${series.id}">
+                    <div class="card-header">
+                        <div class="series-title">
+                            <span class="series-icon">📘</span>
+                            ${escapeHtml(series.name)}
+                        </div>
+                        <div class="series-meta">
+                            <span class="regex-count">${items.length} pattern${items.length !== 1 ? 's' : ''}</span>
+                            <button class="btn-icon delete-series-btn" data-series-id="${series.id}" title="Delete series & all patterns">🗑️ Delete</button>
+                        </div>
+                    </div>
+                    <div style="overflow-x: auto;">
+                        <table class="regex-table">
+                            <thead><tr><th>Regex pattern</th><th style="width: 30%">Description</th><th style="width: 110px">Actions</th></tr></thead>
+                            <tbody>
+            `;
+            if (items.length === 0) {
+                html += `<tr><td colspan="3" class="empty-regex">✨ No regex patterns added. Add one using the form above.</td></tr>`;
+            } else {
+                items.forEach(item => {
+                    html += `
+                        <tr data-regex-row="${item.id}">
+                            <td><code class="regex-pattern">${escapeHtml(item.pattern)}</code></td>
+                            <td>${escapeHtml(item.description || '—')}</td>
+                            <td>
+                                <button class="copy-btn copy-regex-btn" data-pattern="${escapeAttr(item.pattern)}">📋 Copy</button>
+                                <button class="btn-icon delete-regex-btn" data-series-id="${series.id}" data-regex-id="${item.id}" style="margin-left: 0.5rem;">✖️</button>
+                            </td>
+                        </tr>
+                    `;
+                });
+            }
+            html += `</tbody></table></div></div>`;
+        }
+        container.innerHTML = html;
+
+        // attach dynamic events
+        document.querySelectorAll('.copy-regex-btn').forEach(btn => {
+            btn.removeEventListener('click', copyHandler);
+            btn.addEventListener('click', copyHandler);
+        });
+        document.querySelectorAll('.delete-regex-btn').forEach(btn => {
+            btn.removeEventListener('click', deleteRegexHandler);
+            btn.addEventListener('click', deleteRegexHandler);
+        });
+        document.querySelectorAll('.delete-series-btn').forEach(btn => {
+            btn.removeEventListener('click', deleteSeriesHandler);
+            btn.addEventListener('click', deleteSeriesHandler);
+        });
+    }
+
+    function copyHandler(e) {
+        e.stopPropagation();
+        const pattern = e.currentTarget.getAttribute('data-pattern');
+        if (pattern) {
+            navigator.clipboard.writeText(pattern).then(() => {
+                showToast(`📋 Copied: ${pattern.length > 45 ? pattern.slice(0, 42) + '…' : pattern}`);
+            }).catch(() => showToast("⚠️ Copy failed"));
+        } else {
+            showToast("❌ No pattern");
+        }
+    }
+
+    function deleteRegexHandler(e) {
+        e.stopPropagation();
+        const btn = e.currentTarget;
+        const seriesId = btn.getAttribute('data-series-id');
+        const regexId = btn.getAttribute('data-regex-id');
+        if (!seriesId || !regexId) return;
+        const seriesIdx = seriesList.findIndex(s => s.id === seriesId);
+        if (seriesIdx === -1) return;
+        const series = seriesList[seriesIdx];
+        const itemIdx = series.regexItems.findIndex(i => i.id === regexId);
+        if (itemIdx !== -1) {
+            const removed = series.regexItems[itemIdx];
+            series.regexItems.splice(itemIdx, 1);
+            saveToLocal();
+            renderAllSeries();
+            updateSeriesSelect();
+            showToast(`🗑️ Removed "${removed.pattern.substring(0, 40)}" from ${series.name}`);
+        }
+    }
+
+    function deleteSeriesHandler(e) {
+        e.stopPropagation();
+        const seriesId = e.currentTarget.getAttribute('data-series-id');
+        const series = seriesList.find(s => s.id === seriesId);
+        if (!series) return;
+        if (confirm(`Permanently delete series "${series.name}" and all its ${series.regexItems.length} regex patterns?`)) {
+            seriesList = seriesList.filter(s => s.id !== seriesId);
+            saveToLocal();
+            renderAllSeries();
+            updateSeriesSelect();
+            showToast(`🗑️ "${series.name}" removed`);
+        }
+    }
+
+    function addRegexToSeries() {
+        const select = document.getElementById("seriesSelect");
+        const seriesId = select.value;
+        if (!seriesId || seriesList.length === 0) {
+            showToast("❌ Please create a series first.");
+            return;
+        }
+        const series = seriesList.find(s => s.id === seriesId);
+        if (!series) return;
+        const patternVal = document.getElementById("regexInput").value.trim();
+        if (!patternVal) {
+            showToast("❌ Regex pattern cannot be empty");
+            return;
+        }
+        const descVal = document.getElementById("descInput").value.trim();
+        const newItem = {
+            id: genId(),
+            pattern: patternVal,
+            description: descVal || ""
+        };
+        series.regexItems.push(newItem);
+        saveToLocal();
+        document.getElementById("regexInput").value = "";
+        document.getElementById("descInput").value = "";
+        renderAllSeries();
+        updateSeriesSelect();
+        select.value = series.id;
+        showToast(`✅ Added to "${series.name}"`);
+    }
+
+    function createNewSeries() {
+        const nameInput = document.getElementById("newSeriesName");
+        let newName = nameInput.value.trim();
+        if (!newName) {
+            showToast("Enter a series name");
+            return;
+        }
+        if (seriesList.some(s => s.name.toLowerCase() === newName.toLowerCase())) {
+            showToast("⚠️ Series already exists");
+            return;
+        }
+        const newSeries = {
+            id: genId(),
+            name: newName,
+            regexItems: []
+        };
+        seriesList.push(newSeries);
+        saveToLocal();
+        nameInput.value = "";
+        renderAllSeries();
+        updateSeriesSelect();
+        document.getElementById("seriesSelect").value = newSeries.id;
+        showToast(`✨ Series "${newName}" created`);
+    }
+
+    function exportData() {
+        const dataStr = JSON.stringify(seriesList, null, 2);
+        const blob = new Blob([dataStr], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `regex_masterpost_backup_${new Date().toISOString().slice(0,19)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast("📦 Export complete! Save this file to transfer to another device.");
+    }
+
+    function importData(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            try {
+                const imported = JSON.parse(e.target.result);
+                if (!Array.isArray(imported)) throw new Error("Invalid format");
+                // validate basic structure
+                for (let item of imported) {
+                    if (!item.name || !item.regexItems || !Array.isArray(item.regexItems)) {
+                        throw new Error("Corrupted data");
+                    }
+                }
+                seriesList = imported;
+                // ensure IDs
+                for (let s of seriesList) {
+                    if (!s.id) s.id = genId();
+                    if (!s.regexItems) s.regexItems = [];
+                    for (let r of s.regexItems) {
+                        if (!r.id) r.id = genId();
+                    }
+                }
+                saveToLocal();
+                renderAllSeries();
+                updateSeriesSelect();
+                showToast("📥 Import successful! Data restored.");
+            } catch(err) {
+                showToast("❌ Import failed: invalid JSON file");
+                console.error(err);
+            }
+        };
+        reader.readAsText(file);
+    }
+
+    function resetToDemo() {
+        if (confirm("⚠️ Reset to default demo? All current regex data will be lost.")) {
+            seriesList = getDefaultData();
+            saveToLocal();
+            renderAllSeries();
+            updateSeriesSelect();
+            showToast("🔄 Reset to default demo (Assistant Managed Kim + examples)");
+        }
+    }
+
+    // auto-sync message & event binding
+    document.addEventListener("DOMContentLoaded", () => {
+        loadFromLocal();
+        renderAllSeries();
+        updateSeriesSelect();
+        updateSyncMessage();
+
+        document.getElementById("addRegexBtn").addEventListener("click", addRegexToSeries);
+        document.getElementById("createSeriesBtn").addEventListener("click", createNewSeries);
+        document.getElementById("exportDataBtn").addEventListener("click", exportData);
+        document.getElementById("resetDemoBtn").addEventListener("click", resetToDemo);
+        const fileInput = document.getElementById("fileImport");
+        fileInput.addEventListener("change", (e) => {
+            if (e.target.files.length) importData(e.target.files[0]);
+            fileInput.value = "";
+        });
+
+        // Enter shortcuts
+        document.getElementById("regexInput").addEventListener("keypress", (e) => { if(e.key === "Enter") addRegexToSeries(); });
+        document.getElementById("newSeriesName").addEventListener("keypress", (e) => { if(e.key === "Enter") createNewSeries(); });
+    });
+</script>
+</body>
+</html>
